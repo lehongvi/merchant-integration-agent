@@ -8,6 +8,8 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
+from starlette.responses import HTMLResponse, JSONResponse
+from starlette.routing import Route
 
 from greennode_agentbase import (
     GreenNodeAgentBaseApp,
@@ -66,6 +68,24 @@ def load_knowledge() -> str:
 
 
 KNOWLEDGE = load_knowledge()
+
+
+def load_faqs() -> dict:
+    """Return the FAQ taxonomy for the UI welcome screen.
+
+    Reads the same ``knowledge/faqs.json`` the assistant is grounded on, so the
+    welcome screen never drifts from the knowledge base. Answers and tags are
+    omitted — only the clickable questions and their categories are needed.
+    """
+    data = json.loads((KNOWLEDGE_DIR / "faqs.json").read_text(encoding="utf-8"))
+    return {
+        "categories": data.get("categories", []),
+        "questions": [
+            {"id": f["id"], "question": f["question"], "category": f["category"]}
+            for f in data.get("faqs", [])
+        ],
+    }
+
 
 SYSTEM_PROMPT = (
     "You are the Merchant Integration Assistant. You help merchants with API "
@@ -138,6 +158,14 @@ def handler(payload: dict, context: RequestContext) -> dict:
 def health_check() -> PingStatus:
     """Custom health check for GET /health endpoint."""
     return PingStatus.HEALTHY
+
+
+async def faqs_endpoint(request):
+    """GET /faqs — FAQ taxonomy for the UI welcome screen."""
+    return JSONResponse(load_faqs())
+
+
+app.router.routes.append(Route("/faqs", faqs_endpoint, methods=["GET"]))
 
 
 if __name__ == "__main__":

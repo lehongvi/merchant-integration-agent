@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import main
+from starlette.testclient import TestClient
 
 
 def test_build_messages_uses_history_when_present():
@@ -28,3 +29,26 @@ def test_build_messages_falls_back_to_single_message():
 
 def test_build_messages_defaults_when_empty():
     assert main.build_messages({}) == [("user", "Hello")]
+
+
+def test_load_faqs_shape():
+    data = main.load_faqs()
+    assert isinstance(data["categories"], list)
+    assert isinstance(data["questions"], list)
+    # Every question carries id, question text, and a category id.
+    q = data["questions"][0]
+    assert set(q.keys()) == {"id", "question", "category"}
+    # Categories include the known taxonomy ids.
+    cat_ids = {c["id"] for c in data["categories"]}
+    assert {"payments", "onboarding", "authentication"} <= cat_ids
+
+
+def test_get_faqs_endpoint():
+    client = TestClient(main.app)
+    resp = client.get("/faqs")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert "categories" in body and "questions" in body
+    assert any(
+        q["question"] == "How do I process refunds?" for q in body["questions"]
+    )
