@@ -60,3 +60,18 @@ def test_get_index_serves_html():
     assert resp.status_code == 200
     assert resp.headers["content-type"].startswith("text/html")
     assert "Merchant Integration Assistant" in resp.text
+
+
+def test_index_has_ui_wiring():
+    client = TestClient(main.app)
+    html = client.get("/").text
+    # Talks to both endpoints.
+    assert "/faqs" in html
+    assert "/invocations" in html
+    # Loads the markdown + sanitizer + highlighter CDNs.
+    assert "marked" in html
+    assert "dompurify" in html.lower()
+    assert "highlight" in html.lower()
+    # Core controls exist.
+    assert 'id="chat-input"' in html
+    assert 'id="new-conversation"' in html
