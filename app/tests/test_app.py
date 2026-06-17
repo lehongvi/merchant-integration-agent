@@ -75,3 +75,27 @@ def test_index_has_ui_wiring():
     # Core controls exist.
     assert 'id="chat-input"' in html
     assert 'id="new-conversation"' in html
+
+
+def test_build_messages_skips_malformed_entries():
+    payload = {"messages": [{"role": "user"}, {"role": "user", "content": "hi"}]}
+    assert main.build_messages(payload) == [("user", "hi")]
+
+
+def test_build_messages_handles_non_list_messages():
+    assert main.build_messages({"messages": "oops"}) == [("user", "Hello")]
+
+
+def test_handler_returns_error_shape_on_failure(monkeypatch):
+    class Boom:
+        def invoke(self, _):
+            raise RuntimeError("llm down")
+
+    monkeypatch.setattr(main, "graph", Boom())
+    client = TestClient(main.app)
+    resp = client.post("/invocations", json={"message": "hi"})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] == "error"
+    assert "went wrong" in body["response"]
+    assert set(body.keys()) == {"status", "response", "timestamp", "session_id"}

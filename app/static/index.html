@@ -167,21 +167,20 @@
         data = null;
       }
       if (data && data.questions && data.questions.length) {
-        const nameById = {};
-        (data.categories || []).forEach((c) => (nameById[c.id] = c.name));
         const groups = {};
         data.questions.forEach((q) => {
           (groups[q.category] = groups[q.category] || []).push(q.question);
         });
-        Object.keys(groups).forEach((catId) => {
+        (data.categories || []).forEach((cat) => {
+          if (!groups[cat.id]) return;
           const sec = document.createElement("div");
           sec.className = "category";
           const h = document.createElement("h3");
-          h.textContent = nameById[catId] || catId;
+          h.textContent = cat.name || cat.id;
           sec.appendChild(h);
           const chips = document.createElement("div");
           chips.className = "chips";
-          groups[catId].forEach((q) => chips.appendChild(makeChip(q)));
+          groups[cat.id].forEach((q) => chips.appendChild(makeChip(q)));
           sec.appendChild(chips);
           cats.appendChild(sec);
         });

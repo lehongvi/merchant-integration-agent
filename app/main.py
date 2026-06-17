@@ -127,12 +127,18 @@ def build_messages(payload: dict) -> list[tuple[str, str]]:
     """Convert an invocation payload into LangChain message tuples.
 
     Prefers ``payload["messages"]`` (a list of ``{"role", "content"}`` dicts
-    sent by the chat UI). Falls back to the legacy single ``payload["message"]``
-    string for backward compatibility.
+    sent by the chat UI). Malformed entries are skipped; if none are usable it
+    falls back to the legacy single ``payload["message"]`` string.
     """
     messages = payload.get("messages")
-    if messages:
-        return [(m["role"], m["content"]) for m in messages]
+    if isinstance(messages, list):
+        pairs = [
+            (m["role"], m["content"])
+            for m in messages
+            if isinstance(m, dict) and "role" in m and "content" in m
+        ]
+        if pairs:
+            return pairs
     return [("user", payload.get("message", "Hello"))]
 
 
@@ -141,15 +147,19 @@ def handler(payload: dict, context: RequestContext) -> dict:
     """Main agent entrypoint with LangGraph support.
 
     Args:
-        payload: JSON body with "message" or "messages"
+        payload: JSON body with "message" or a "messages" history array
         context: Request metadata (session_id, user_id, request_headers)
     """
-    result = graph.invoke({"messages": build_messages(payload)})
-    ai_message = result["messages"][-1]
-
+    try:
+        result = graph.invoke({"messages": build_messages(payload)})
+        response = result["messages"][-1].content
+        status = "success"
+    except Exception as exc:  # noqa: BLE001 - surface a clean error to the UI
+        response = f"Sorry, something went wrong: {exc}"
+        status = "error"
     return {
-        "status": "success",
-        "response": ai_message.content,
+        "status": status,
+        "response": response,
         "timestamp": datetime.now().isoformat(),
         "session_id": context.session_id,
     }
