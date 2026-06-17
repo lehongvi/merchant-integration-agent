@@ -154,8 +154,9 @@ def handler(payload: dict, context: RequestContext) -> dict:
         result = graph.invoke({"messages": build_messages(payload)})
         response = result["messages"][-1].content
         status = "success"
-    except Exception as exc:  # noqa: BLE001 - surface a clean error to the UI
-        response = f"Sorry, something went wrong: {exc}"
+    except Exception:  # noqa: BLE001 - surface a clean error to the UI
+        app.logger.exception("Invocation handler failed")
+        response = "Sorry, something went wrong. Please try again."
         status = "error"
     return {
         "status": status,
