@@ -52,3 +52,11 @@ def test_get_faqs_endpoint():
     assert any(
         q["question"] == "How do I process refunds?" for q in body["questions"]
     )
+
+
+def test_get_index_serves_html():
+    client = TestClient(main.app)
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/html")
+    assert "Merchant Integration Assistant" in resp.text

@@ -45,6 +45,7 @@ llm = ChatOpenAI(
 # Loaded once at startup from the knowledge/ directory and injected into the
 # system prompt so the assistant answers from the merchant integration docs.
 KNOWLEDGE_DIR = Path(__file__).parent / "knowledge"
+STATIC_DIR = Path(__file__).parent / "static"
 
 
 def load_knowledge() -> str:
@@ -158,6 +159,14 @@ def handler(payload: dict, context: RequestContext) -> dict:
 def health_check() -> PingStatus:
     """Custom health check for GET /health endpoint."""
     return PingStatus.HEALTHY
+
+
+async def index(request):
+    """GET / — serve the chat UI page (read per request so edits hot-reload)."""
+    return HTMLResponse((STATIC_DIR / "index.html").read_text(encoding="utf-8"))
+
+
+app.router.routes.append(Route("/", index, methods=["GET"]))
 
 
 async def faqs_endpoint(request):
