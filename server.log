@@ -1,0 +1,9 @@
+╭──────────────────────────── Basic Configuration ─────────────────────────────╮
+│ ✓ GREENNODE_CLIENT_ID                                                        │
+│ ✓ GREENNODE_CLIENT_SECRET                                                    │
+│ ○ GREENNODE_AGENT_IDENTITY (optional)                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[2026-06-17 07:51:07.691] INFO     greennode_agentbase.app Invocation completed 
+successfully (4.675s) | requestId=f739e7f0-5190-442a-a35d-46d27f19e86d 
+sessionId=test-session-1
+
