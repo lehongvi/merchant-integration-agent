@@ -1,0 +1,84 @@
+{
+  "faqs": [
+    {
+      "id": "api-setup",
+      "question": "How do I set up the merchant API?",
+      "answer": "To set up the merchant API, you need to:\n\n1. Register for a merchant account on the platform\n2. Obtain your API credentials (Client ID and Client Secret)\n3. Configure your webhook endpoints for payment notifications\n4. Use the SDK or direct API calls to integrate\n\nExample initialization:\n```javascript\nconst merchantClient = new MerchantClient({\n  clientId: 'your-client-id',\n  clientSecret: 'your-client-secret',\n  environment: 'sandbox' // or 'production'\n});\n```",
+      "category": "api-setup",
+      "tags": ["api", "setup", "authentication", "credentials"]
+    },
+    {
+      "id": "authentication",
+      "question": "What authentication methods are supported?",
+      "answer": "We support multiple authentication methods:\n\n1. **API Key** - Simple token-based auth for server-to-server\n2. **OAuth 2.0** - For applications requiring user delegation\n3. **JWT** - For stateless authentication\n4. **Basic Auth** - For legacy integrations\n\nMost integrations use API Key or OAuth 2.0.",
+      "category": "authentication",
+      "tags": ["auth", "oauth", "jwt", "api-key"]
+    },
+    {
+      "id": "webhooks",
+      "question": "How do I set up webhooks?",
+      "answer": "To configure webhooks:\n\n1. Go to Merchant Dashboard → Settings → Webhooks\n2. Add your endpoint URL (must be HTTPS)\n3. Select events to subscribe to (payment.success, payment.failed, etc.)\n4. Save and verify with the test payload\n\nWebhook payload example:\n```json\n{\n  \"event\": \"payment.success\",\n  \"timestamp\": \"2024-01-15T10:30:00Z\",\n  \"data\": {\n    \"transactionId\": \"TXN123456\",\n    \"amount\": 100.00,\n    \"currency\": \"USD\"\n  }\n}\n```",
+      "category": "integrations",
+      "tags": ["webhooks", "notifications", "callbacks", "events"]
+    },
+    {
+      "id": "onboarding",
+      "question": "What are the merchant onboarding requirements?",
+      "answer": "Merchant onboarding requires:\n\n**Business Verification:**\n- Business registration documents\n- Tax identification number\n- Bank account details\n\n**Identity Verification:**\n- KYC documents for business owners\n- Proof of address\n\n**Technical Requirements:**\n- HTTPS-enabled website\n- Privacy policy and terms of service\n- Contact information display\n\nThe onboarding typically takes 2-5 business days.",
+      "category": "onboarding",
+      "tags": ["onboarding", "kyc", "verification", "documents"]
+    },
+    {
+      "id": "payment-flow",
+      "question": "How does the payment flow work?",
+      "answer": "Standard payment flow:\n\n1. **Initiation** - Customer selects products and clicks pay\n2. **Redirect** - Customer is redirected to payment page\n3. **Authentication** - Customer enters card details/authenticates\n4. **Processing** - Payment is authorized and captured\n5. **Webhook** - Merchant receives payment notification\n6. **Confirmation** - Customer redirected back to merchant site\n\nKey transaction states: `pending` → `processing` → `success`/`failed`",
+      "category": "payments",
+      "tags": ["payment", "flow", "transaction", "checkout"]
+    },
+    {
+      "id": "test-payments",
+      "question": "How do I test payments in sandbox?",
+      "answer": "Testing in sandbox environment:\n\n1. Use sandbox API credentials (different from production)\n2. Test card numbers:\n   - Success: 4111111111111111\n   - Decline: 4000000000000002\n   - Insufficient funds: 4000000000009995\n3. Use any future expiry date and any 3-digit CVV\n4. Webhook endpoints work the same as production\n\nSandbox base URL: `https://api-sandbox.merchant.com/v1`",
+      "category": "testing",
+      "tags": ["testing", "sandbox", "test-cards", "simulation"]
+    },
+    {
+      "id": "refunds",
+      "question": "How do I process refunds?",
+      "answer": "Refunds can be processed via API or dashboard:\n\n**API Example:**\n```bash\nPOST /v1/refunds\n{\n  \"transactionId\": \"TXN123456\",\n  \"amount\": 50.00,\n  \"reason\": \"customer_request\"\n}\n```\n\n- Full refunds: Within 90 days of original transaction\n- Partial refunds: Up to original transaction amount\n- Refunds typically take 5-10 business days to reflect",
+      "category": "payments",
+      "tags": ["refund", "returns", "reimbursement"]
+    },
+    {
+      "id": "error-handling",
+      "question": "How do I handle API errors?",
+      "answer": "Common error handling best practices:\n\n```javascript\ntry {\n  const result = await merchantClient.createPayment(payload);\n} catch (error) {\n  switch (error.code) {\n    case 'INSUFFICIENT_FUNDS':\n      // Notify customer\n      break;\n    case 'CARD_DECLINED':\n      // Suggest alternative payment\n      break;\n    case 'VALIDATION_ERROR':\n      // Check request payload\n      break;\n    default:\n      // Log and retry\n  }\n}\n```\n\nAlways implement retry logic for network errors with exponential backoff.",
+      "category": "troubleshooting",
+      "tags": ["errors", "debugging", "handling", "retry"]
+    },
+    {
+      "id": "sdk-support",
+      "question": "What SDKs and languages are supported?",
+      "answer": "Official SDKs available:\n\n- **JavaScript/Node.js** - `@merchant/sdk`\n- **Python** - `merchant-python`\n- **Java** - `merchant-java`\n- **PHP** - `merchant-php`\n- **Go** - `merchant-go`\n- **Ruby** - `merchant-ruby`\n\nAll SDKs support the full API surface and include type definitions.",
+      "category": "integrations",
+      "tags": ["sdk", "libraries", "languages", "support"]
+    },
+    {
+      "id": "fees",
+      "question": "What are the transaction fees?",
+      "answer": "Standard transaction fees:\n\n- **Domestic cards**: 2.9% + $0.30 per transaction\n- **International cards**: 3.9% + $0.30 per transaction\n- **ACH transfers**: $0.50 flat\n- **Wire transfers**: $25 flat\n\nVolume discounts available for high-volume merchants. Contact sales for custom pricing.",
+      "category": "billing",
+      "tags": ["fees", "pricing", "billing", "costs"]
+    }
+  ],
+  "categories": [
+    {"id": "api-setup", "name": "API Setup"},
+    {"id": "authentication", "name": "Authentication"},
+    {"id": "integrations", "name": "Integrations"},
+    {"id": "onboarding", "name": "Onboarding"},
+    {"id": "payments", "name": "Payments"},
+    {"id": "testing", "name": "Testing"},
+    {"id": "troubleshooting", "name": "Troubleshooting"},
+    {"id": "billing", "name": "Billing & Pricing"}
+  ]
+}

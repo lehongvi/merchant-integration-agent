@@ -1,0 +1,24 @@
+# Secrets / credentials — never commit
+.greennode.json
+.env
+*.credentials.json
+.agentbase/
+.agentbase-state.json
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+*.egg-info/
+.piptmp/
+
+# Logs
+*.log
+
+# IDE / OS
+.idea/
+.DS_Store
+
+# Vendored separate git repo (not part of this project)
+greennode-agentbase-skills/
